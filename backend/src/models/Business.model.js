@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 
 const businessSchema = new mongoose.Schema({
-    name:{
+    businessName:{
         type: String,
         required:true,
         trim:true

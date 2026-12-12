@@ -13,6 +13,9 @@ app.get("/api/health", (req, res) => {
 //routers
 
 import userRoutes from "./routes/user.route.js";
+import businessRoutes from "./routes/business.route.js";
+
+app.use("/businesses", businessRoutes);
 app.use("/users", userRoutes);
 
 export default app;
