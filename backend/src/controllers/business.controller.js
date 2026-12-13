@@ -219,3 +219,66 @@ export const updateMembersRole = async(req,res)=>{
         return res.status(500).json({ message: "Internal server error" });
     }
 }
+
+export const removeMember = async (req,res)=>{
+    try{
+        const {businessId,memberId} = req.params;
+        const userId = req.user._id;
+        if(!mongoose.isValidObjectId(businessId)|| !mongoose.isValidObjectId(memberId)){
+            return res.status(400).json({ message: "Invalid business ID or member ID" });
+        }
+        const business = await Business.findById(businessId);
+        if(!business){
+            return res.status(404).json({ message: "Business not found" });
+        }
+        if(!business.isActive){
+            return res.status(400).json({ message: "Cannot remove members from an inactive business" });
+        }
+        const membership = await BusinessMembership.findOne({businessId, userId: userId, isActive:true});
+        if(!membership || membership.role !== "owner"){
+            return res.status(403).json({ message: "You do not have permission to remove members from this business" });
+        }
+        const target = await BusinessMembership.findOne({businessId, _id: memberId, isActive:true});
+        if(!target){
+            return res.status(404).json({message: "Member not found"});
+        }
+        if(target.role === "owner"){
+            return res.status(400).json({ message: "Owner cannot be removed" });
+        }
+        target.isActive = false;
+        await target.save();
+        return res.status(200).json({message: "Member removed successfully"});
+    }catch(err){
+        console.error("Error removing member:", err);
+        return res.status(500).json({ message: "Internal server error" });
+    }
+}
+
+export const getAllMembers = async (req, res)=>{
+    try{
+        const {businessId} = req.params;
+        const loggedInUser = req.user._id;
+        
+        if(!mongoose.isValidObjectId(businessId)){
+            return res.status(400).json({ message: "Invalid business ID" });
+        }
+        const business = await Business.findById(businessId);
+        if(!business){
+            return res.status(404).json({ message: "Business not found" });
+        }if(!business.isActive){
+            return res.status(400).json({ message: "Cannot get members of an inactive business" });
+        }
+
+        const membership = await BusinessMembership.findOne({businessId, userId: loggedInUser, isActive:true});
+        if(!membership){
+            return res.status(403).json({ message: "You are not a member of this business" });
+        }
+        const members = await BusinessMembership.find({businessId, isActive:true}).populate('userId', 'username email');
+        return res.status(200).json({members});
+    }catch(err){
+        console.error("Error getting all members:", err);
+        return res.status(500).json({ message: "Internal server error" });
+    }
+}
+
+/* All the business functionality is done*/
