@@ -179,11 +179,7 @@ export const updateCategory = async (req, res) => {
     const updates = {};
     if (categoryName !== undefined) updates.categoryName = categoryName;
     if (description !== undefined) updates.description = description;
-    if (Object.keys(updates).length === 0) {
-      return res
-        .status(400)
-        .json({ message: "Novalid fields provided for update" });
-    }
+    
     if (Object.keys(updates).length === 0) {
       return res
         .status(400)
