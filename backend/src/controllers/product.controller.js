@@ -9,7 +9,7 @@ export const createProduct = async (req, res) => {
   try {
     const { businessId } = req.params;
     const {
-      productName,categoryId,sku,barcode,description,costPrice,sellingPrice,quantity,lowStockThreshold,
+      productName,categoryId,sku,barcode,description,costPrice,sellingPrice,lowStockThreshold,
       unit,
     } = req.body;
     const userId = req.user._id;
@@ -48,7 +48,7 @@ export const createProduct = async (req, res) => {
     }
 
     if ( typeof costPrice !== "number" || !Number.isFinite(costPrice) || costPrice < 0 ||
-      typeof sellingPrice !== "number" || !Number.isFinite(sellingPrice) || sellingPrice < 0 ||typeof quantity !== "number" || !Number.isFinite(quantity) || !Number.isInteger(quantity) || quantity < 0 ||  typeof lowStockThreshold !== "number" || !Number.isFinite(lowStockThreshold) || !Number.isInteger(lowStockThreshold) ||
+      typeof sellingPrice !== "number" || !Number.isFinite(sellingPrice) || sellingPrice < 0 || typeof lowStockThreshold !== "number" || !Number.isFinite(lowStockThreshold) || !Number.isInteger(lowStockThreshold) ||
       lowStockThreshold < 0
     ) {
       return res.status(400).json({ message: "Enter valid numeric values" });
@@ -91,7 +91,6 @@ export const createProduct = async (req, res) => {
       costPrice,
       sellingPrice,
       lowStockThreshold,
-      quantity,
       unit: unit.trim(),
     });
     await product.save();
